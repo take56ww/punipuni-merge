@@ -1,470 +1,571 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ぷにぷにマージ Ver.6</title>
+<title>ぷにぷにマージ Ver.8</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff0f6;color:#70445e;font-family:system-ui,sans-serif;text-align:center}
 main{max-width:450px;margin:auto;padding:16px}
-header{display:flex;align-items:center;justify-content:space-between}
-button{font:inherit;font-weight:bold;cursor:pointer;touch-action:manipulation}
-.icon{width:52px;height:52px;border:0;border-radius:18px;background:white;font-size:25px}
+header,.nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+button{font:inherit;font-weight:bold;cursor:pointer;touch-action:manipulation;border:0;border-radius:16px;padding:13px;background:#ffc1dc;color:#70445e}
 h1{color:#b44d80;font-size:29px;margin:32px 0 8px}
 h2{color:#a34b78}
-.subtitle{font-size:13px;color:#925575}
-.preview,#board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:20px auto}
-.tile{aspect-ratio:1;min-width:0;border:3px solid;border-radius:20px;font-size:clamp(12px,5vw,26px);font-weight:900;box-shadow:0 4px 5px #0002;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:20px auto}
+.tile{aspect-ratio:1;min-width:0;border:3px solid;border-radius:20px;font-size:clamp(12px,5vw,26px);font-weight:900;box-shadow:0 4px 5px #0002;overflow:hidden;padding:0}
 .selected{outline:3px solid #70445e;transform:scale(.9)}
-.big{width:100%;padding:22px 10px;border:0;border-radius:25px;background:#e84b91;color:white;font-size:30px;box-shadow:0 6px 0 #b93470;margin:12px 0 20px}
-.big small{display:block;font-size:13px;margin-top:5px}
-.nav{display:flex;gap:12px}
-.nav button{flex:1;background:white;border:0;border-radius:20px;padding:18px 5px;color:#70445e}
-.nav span{display:block;font-size:30px}
-.menu{border:0;border-radius:16px;padding:13px;margin:5px;background:#ffc1dc;color:#70445e}
+.big{width:100%;padding:22px 10px;background:#e84b91;color:white;font-size:30px;box-shadow:0 6px 0 #b93470;margin:12px 0 20px}
+.big small{display:block;font-size:13px}
+.nav button{flex:1;background:white;padding:18px 5px}
 .panel{background:white;padding:20px;border-radius:24px;margin:20px 0}
-.record{font-size:34px;font-weight:900;margin:8px;overflow-wrap:anywhere}
+.record{font-size:34px;font-weight:900;overflow-wrap:anywhere}
 #time{font-size:34px;font-weight:900}
 #combo{color:#c2185b;font-size:22px;font-weight:900}
-#msg{min-height:28px;font-weight:bold}
-progress{width:100%;height:15px;accent-color:#e84b91}
+#msg{min-height:28px}
+progress{width:100%;accent-color:#e84b91}
 .fever{background:#ffe29b}
 .danger{color:#e53935}
-input[type=text]{width:100%;padding:12px;font-size:16px;border:2px solid #ffc1dc;border-radius:12px}
-input[type=range]{width:100%;accent-color:#e84b91}
+input{width:100%;padding:12px;font-size:16px;accent-color:#e84b91}
 [hidden]{display:none!important}
-.pop{animation:pop .3s}
+#count{position:fixed;inset:0;display:grid;place-items:center;background:#fff0f6cc;font-size:clamp(65px,25vw,140px);font-weight:1000;color:#e84b91;pointer-events:none;text-shadow:0 5px white}
+.rankrow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #f5d5e5;padding:10px 0;overflow-wrap:anywhere}
+.pop{animation:pop .25s}
 @keyframes pop{50%{transform:scale(1.12)}}
 </style>
 </head>
 <body>
 <main>
-
 <section id="home">
 <header>
-<button class="icon" onclick="show('settings')">⚙️</button>
+<button onclick="show('settings')">⚙️</button>
 <b>🪙 0</b>
-<button class="icon" onclick="show('profile')">👤</button>
+<button onclick="show('profile')">👤</button>
 </header>
 <h1>🌸 ぷにぷにマージ</h1>
-<p class="subtitle">くっつけて、どこまで育てられる？</p>
-<div class="preview" id="preview"></div>
+<p>くっつけて、どこまで育てられる？</p>
+<div class="grid" id="preview"></div>
 <p>🏆 自己ベスト</p>
 <div class="record" id="homeBest">0</div>
-<button class="big" onclick="startGame()">
-▶ スタート
-<small>60秒チャレンジ</small>
-</button>
+<button class="big" onclick="start()">▶ スタート<small>60秒チャレンジ</small></button>
 <div class="nav">
-<button onclick="show('ranking')"><span>🏆</span>ランキング</button>
-<button onclick="show('shop')"><span>🛍️</span>ショップ</button>
+<button onclick="show('ranking')">🏆 ランキング</button>
+<button onclick="show('shop')">🛍️ ショップ</button>
 </div>
 </section>
 
 <section id="game" hidden>
 <header>
-<button class="menu" onclick="quitGame()">← ホーム</button>
+<button onclick="quit()">← ホーム</button>
 <b>60秒チャレンジ</b>
 </header>
 <p>残り時間</p>
 <div id="time">60秒</div>
 <p>スコア</p>
 <div class="record" id="score">0</div>
-<div id="combo">0 COMBO</div>
+<div id="combo"></div>
 <progress id="gauge" max="2000" value="0"></progress>
 <p id="fever"></p>
 <p id="msg"></p>
-<div id="board"></div>
+<div class="grid" id="board"></div>
 </section>
 
 <section id="result" hidden>
-<h1 id="resultTitle">🏁 結果発表</h1>
+<h1 id="resultTitle"></h1>
 <div class="panel">
 <p>今回のスコア</p>
-<div class="record" id="finalScore">0</div>
+<div class="record" id="finalScore"></div>
 <p id="finalCombo"></p>
 <p id="finalBest"></p>
+<p id="sendStatus"></p>
+<button id="retry" hidden onclick="submit()">再送信</button>
 </div>
-<button class="big" onclick="startGame()">もう一回！</button>
-<button class="menu" onclick="show('home')">ホームに戻る</button>
+<button class="big" onclick="start()">もう一回！</button>
+<button onclick="show('ranking')">🏆 ランキング</button>
+<button onclick="show('home')">ホーム</button>
 </section>
 
 <section id="settings" hidden>
 <h2>⚙️ 設定</h2>
 <div class="panel">
-<button class="menu" id="soundBtn" onclick="toggleSound()">🔊 効果音 ON</button>
-<p>効果音の音量：<b id="volumeText">80%</b></p>
-<input type="range" id="volume" min="0" max="100" step="5" value="80">
-<button class="menu" onclick="tone([523,784,1047])">音を試す</button>
+<button id="soundBtn" onclick="data.sound=!data.sound;save();refresh();tone([523,784])"></button>
+<p>音量：<b id="volumeText"></b></p>
+<input type="range" id="volume" min="0" max="100" step="5">
+<button onclick="tone([523,784,1047])">音を試す</button>
 </div>
-<button class="menu" onclick="show('home')">ホームに戻る</button>
+<button onclick="show('home')">ホーム</button>
 </section>
 
 <section id="profile" hidden>
 <h2>👤 マイプロフィール</h2>
 <div class="panel">
 <div style="font-size:60px">🐱</div>
-<input type="text" id="name" maxlength="20" placeholder="プレイヤー名">
-<button class="menu" onclick="saveName()">名前を保存</button>
+<input id="name" maxlength="20" placeholder="プレイヤー名">
+<button onclick="data.name=$('name').value.trim()||'プレイヤー';save();refresh()">名前を保存</button>
 <div id="stats"></div>
 </div>
-<button class="menu" onclick="show('home')">ホームに戻る</button>
+<button onclick="show('home')">ホーム</button>
 </section>
 
 <section id="ranking" hidden>
-<h2>🏆 ランキング</h2>
+<h2>🏆 全国ランキング β</h2>
 <div class="nav">
-<button onclick="rankMode='daily';refresh()">デイリー</button>
-<button onclick="rankMode='all';refresh()">歴代</button>
+<button onclick="mode='daily';loadRank()">デイリー</button>
+<button onclick="mode='all';loadRank()">歴代</button>
 </div>
 <div class="panel">
 <p id="rankLabel"></p>
-<div class="record" id="rankScore">0</div>
 <p id="midnight"></p>
-<p>全国ランキングは準備中</p>
+<p id="rankStatus"></p>
+<div id="ranks"></div>
+<p id="myRank"></p>
+<button onclick="loadRank()">更新</button>
 </div>
-<button class="menu" onclick="show('home')">ホームに戻る</button>
+<button onclick="show('home')">ホーム</button>
 </section>
 
 <section id="shop" hidden>
 <h2>🛍️ ショップ</h2>
-<div class="panel">
-<p>🪙 所持コイン：0</p>
-<p>ショップは準備中です。</p>
-</div>
-<button class="menu" onclick="show('home')">ホームに戻る</button>
+<div class="panel">🪙 0<br>準備中</div>
+<button onclick="show('home')">ホーム</button>
 </section>
-
 </main>
+<div id="count" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const pages=['home','game','result','settings','profile','ranking','shop'];
 
 const colors=[
- ['#ff80ab','#c2185b','#64102e'],
- ['#64b5f6','#1565c0','#073b70'],
- ['#ffeb3b','#b58b00','#594400'],
- ['#81c784','#2e7d32','#16451a'],
- ['#ba68c8','#7b1fa2','#fff'],
- ['#ff9800','#e65100','#572400'],
- ['#ffd700','#b8860b','#594400'],
- ['#26c6da','#00838f','#00454d'],
- ['#ef5350','#b71c1c','#fff'],
- ['#7986cb','#303f9f','#fff'],
- ['#a1887f','#5d4037','#fff'],
- ['#37474f','#17252c','#fff']
+['#ff80ab','#c2185b','#64102e'],
+['#64b5f6','#1565c0','#073b70'],
+['#ffeb3b','#b58b00','#594400'],
+['#81c784','#2e7d32','#16451a'],
+['#ba68c8','#7b1fa2','#fff'],
+['#ff9800','#e65100','#572400'],
+['#ffd700','#b8860b','#594400'],
+['#26c6da','#00838f','#00454d'],
+['#ef5350','#b71c1c','#fff'],
+['#7986cb','#303f9f','#fff'],
+['#a1887f','#5d4037','#fff'],
+['#37474f','#17252c','#fff']
 ];
 
 let data={
- name:'プレイヤー',
- best:'0',
- combo:0,
- plays:0,
- daily:{},
- sound:true,
- volume:80
+name:'プレイヤー',
+best:'0',
+combo:0,
+plays:0,
+daily:{},
+sound:true,
+volume:80
 };
 
 try{
- let saved=JSON.parse(localStorage.getItem('puniV6')||localStorage.getItem('puniV5')||'null');
- if(saved)Object.assign(data,saved);
+Object.assign(data,JSON.parse(
+localStorage.getItem('puniV6')||
+localStorage.getItem('puniV5')||'{}'
+));
 }catch(e){}
 
-let page='home',state='idle';
-let a=[],selected=-1;
-let score=0n,combo=0,maxCombo=0;
-let last=0,feverUntil=0,end=0,countEnd=0;
-let previousSecond=61,audio;
-let rankMode='daily';
+const save=()=>{
+try{
+localStorage.setItem('puniV6',JSON.stringify(data));
+return true;
+}catch(e){return false}
+};
 
 const day=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 const fmt=n=>BigInt(n).toLocaleString('ja-JP');
 const rand=()=>Math.random()<.8?2n:4n;
 
-function save(){
- try{
- localStorage.setItem('puniV6',JSON.stringify(data));
- return true;
- }catch(e){return false;}
+let page='home',state='idle',a=[],selected=-1;
+let score=0n,combo=0,maxCombo=0,last=0;
+let feverUntil=0,end=0,countEnd=0;
+let previousSecond=61,previousCount=0,audio;
+let mode='daily',pending=null,sending=false,rankRequest=0;
+
+let db;
+try{
+db=window.supabase.createClient(
+'https://rqlydegmdiwxgbbsoxhv.supabase.co',
+'sb_publishable_Fvf7BKhaxsIFliQcZZY7Fg_K7esPGCU'
+);
+}catch(e){}
+
+let authPromise;
+async function identity(){
+if(!db)throw Error('通信ライブラリを読み込めません');
+if(!authPromise)authPromise=(async()=>{
+let r=await db.auth.getSession();
+if(r.error)throw r.error;
+if(r.data.session)return r.data.session.user;
+let s=await db.auth.signInAnonymously();
+if(s.error)throw s.error;
+return s.data.user;
+})().finally(()=>authPromise=null);
+return authPromise;
 }
 
 function show(p){
- page=p;
- pages.forEach(id=>$(id).hidden=id!==p);
- document.body.classList.remove('fever');
- window.scrollTo(0,0);
- if(p==='profile')$('name').value=data.name;
- refresh();
+page=p;
+pages.forEach(id=>$(id).hidden=id!==p);
+document.body.classList.remove('fever');
+window.scrollTo(0,0);
+if(p==='profile')$('name').value=data.name;
+refresh();
+if(p==='ranking')loadRank();
 }
 
 function unlock(){
- try{
- audio=audio||new(window.AudioContext||window.webkitAudioContext)();
- audio.resume();
- }catch(e){}
+try{
+audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+audio.resume().catch(()=>{});
+}catch(e){}
 }
 
 function tone(notes){
- if(!data.sound||data.volume===0)return;
- unlock();
- if(!audio)return;
- notes.forEach((f,i)=>{
- let o=audio.createOscillator();
- let g=audio.createGain();
- let t=audio.currentTime+i*.065;
- o.type='sine';
- o.frequency.value=f;
- g.gain.setValueAtTime(.15*data.volume/100,t);
- g.gain.exponentialRampToValueAtTime(.0001,t+.2);
- o.connect(g);
- g.connect(audio.destination);
- o.start(t);
- o.stop(t+.21);
- });
-}
-
-function toggleSound(){
- data.sound=!data.sound;
- save();
- refresh();
- if(data.sound)tone([523,784]);
+if(!data.sound||!data.volume)return;
+unlock();
+if(!audio)return;
+notes.forEach((f,i)=>{
+let o=audio.createOscillator();
+let g=audio.createGain();
+let t=audio.currentTime+i*.065;
+o.type='sine';
+o.frequency.value=f;
+g.gain.setValueAtTime(.15*data.volume/100,t);
+g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+o.connect(g);
+g.connect(audio.destination);
+o.start(t);
+o.stop(t+.21);
+});
 }
 
 $('volume').oninput=()=>{
- data.volume=Number($('volume').value);
- $('volumeText').textContent=data.volume+'%';
- save();
+data.volume=+$('volume').value;
+save();
+refresh();
 };
 
-function saveName(){
- data.name=$('name').value.trim()||'プレイヤー';
- alert(save()?'名前を保存しました！':'保存できませんでした');
- refresh();
-}
-
 function tile(n,i,play){
- let b=document.createElement(play?'button':'div');
- let level=n.toString(2).length-2;
- let col=colors[level%colors.length];
- b.className='tile'+(play&&i===selected?' selected':'');
- b.style.background=col[0];
- b.style.borderColor=col[1];
- b.style.color=col[2];
- b.textContent=fmt(n);
- if(!play){
- b.style.display='grid';
- b.style.placeItems='center';
- }else{
- b.onclick=()=>tap(i);
- }
- return b;
+let b=document.createElement(play?'button':'div');
+let c=colors[(n.toString(2).length-2)%colors.length];
+b.className='tile'+(play&&i===selected?' selected':'');
+b.style.background=c[0];
+b.style.borderColor=c[1];
+b.style.color=c[2];
+b.textContent=fmt(n);
+if(play)b.onclick=()=>tap(i);
+else{
+b.style.display='grid';
+b.style.placeItems='center';
+}
+return b;
 }
 
-[2n,4n,8n,16n,4n,8n,16n,32n].forEach((n,i)=>{
- $('preview').append(tile(n,i,false));
-});
+[2n,4n,8n,16n,4n,8n,16n,32n].forEach(
+(n,i)=>$('preview').append(tile(n,i,false))
+);
 
 function draw(){
- $('score').textContent=fmt(score);
- $('board').replaceChildren();
- a.forEach((n,i)=>$('board').append(tile(n,i,true)));
+$('score').textContent=fmt(score);
+$('board').replaceChildren(...a.map((n,i)=>tile(n,i,true)));
 }
 
-function startGame(){
- unlock();
- a=Array.from({length:16},rand);
- selected=-1;
- score=0n;
- combo=0;
- maxCombo=0;
- last=0;
- feverUntil=0;
- previousSecond=61;
- state='countdown';
- countEnd=Date.now()+3000;
- $('time').textContent='60秒';
- $('time').classList.remove('danger');
- $('msg').textContent='3';
- $('combo').textContent='0 COMBO';
- $('gauge').value=0;
- $('fever').textContent='';
- show('game');
- draw();
+function start(){
+unlock();
+a=Array.from({length:16},rand);
+selected=-1;
+score=0n;
+combo=maxCombo=last=feverUntil=0;
+previousSecond=61;
+previousCount=3;
+state='countdown';
+countEnd=Date.now()+3000;
+$('time').textContent='60秒';
+$('time').classList.remove('danger');
+$('msg').textContent='';
+$('combo').textContent='0 COMBO';
+$('gauge').value=0;
+$('fever').textContent='';
+show('game');
+draw();
+$('count').hidden=false;
+$('count').textContent='3';
+tone([440]);
 }
 
-function quitGame(){
- if(!confirm('今回の記録を破棄してホームに戻りますか？'))return;
- state='idle';
- feverUntil=0;
- show('home');
+function quit(){
+if(!confirm('今回の記録を破棄しますか？'))return;
+state='idle';
+$('count').hidden=true;
+show('home');
 }
 
 function tap(i){
- if(state!=='playing')return;
- let now=Date.now();
+if(state!=='playing')return;
+let now=Date.now();
+if(now>=end){
+finish();
+return;
+}
 
- if(now>=end){
- finish();
- return;
- }
+if(selected===i){
+selected=-1;
+}else if(selected>=0&&a[selected]===a[i]){
+combo=now-last<=2000?combo+1:1;
+last=now;
+maxCombo=Math.max(maxCombo,combo);
 
- if(selected===i){
- selected=-1;
- }else if(selected>=0&&a[selected]===a[i]){
+let trigger=combo%10===0&&now>=feverUntil;
+if(trigger)feverUntil=now+10000;
+let f=now<feverUntil;
 
- combo=now-last<=2000?combo+1:1;
- last=now;
- maxCombo=Math.max(maxCombo,combo);
+a[i]*=2n;
+a[selected]=rand();
 
- let trigger=combo%10===0&&now>=feverUntil;
- if(trigger)feverUntil=now+10000;
- let fever=now<feverUntil;
+let gain=a[i]*BigInt(combo)*(f?2n:1n);
+score+=gain;
+selected=-1;
 
- a[i]*=2n;
- a[selected]=rand();
+let base=440*Math.pow(2,Math.min(combo-1,12)/12);
 
- let gain=a[i]*BigInt(combo)*(fever?2n:1n);
- score+=gain;
- selected=-1;
+tone(trigger?
+[523,659,784,1047,1319,1568]:
+[base,base*1.5,base*2]);
 
- let base=440*Math.pow(2,Math.min(combo-1,12)/12);
+$('msg').textContent=
+(trigger?'🌈 FEVER突入！ ':
+f?'🔥 FEVER！ ':'✨ 合体！ ')+'+'+fmt(gain);
 
- tone(trigger?
- [523,659,784,1047,1319,1568]:
- [base,base*1.5,base*2]);
+$('score').classList.remove('pop');
+void $('score').offsetWidth;
+$('score').classList.add('pop');
 
- $('msg').textContent=
- (trigger?'🌈 FEVER突入！ ':
- fever?'🔥 FEVER！ ':'✨ 合体！ ')
- +'+'+fmt(gain);
-
- $('score').classList.remove('pop');
- void $('score').offsetWidth;
- $('score').classList.add('pop');
-
- }else{
- selected=i;
- }
- draw();
+}else{
+selected=i;
+}
+draw();
 }
 
 function finish(){
- if(state!=='playing')return;
- state='finished';
- let record=score>BigInt(data.best);
- let d=day();
+if(state!=='playing')return;
+state='finished';
 
- if(record)data.best=String(score);
+let record=score>BigInt(data.best);
+let d=day();
 
- if(score>BigInt(data.daily[d]||0)){
- data.daily[d]=String(score);
- }
+if(record)data.best=String(score);
+if(score>BigInt(data.daily[d]||0))data.daily[d]=String(score);
 
- data.combo=Math.max(data.combo,maxCombo);
- data.plays++;
- feverUntil=0;
+data.combo=Math.max(data.combo,maxCombo);
+data.plays++;
+let saved=save();
 
- let saved=save();
+$('resultTitle').textContent=record?'🎉 NEW RECORD！':'🏁 結果発表';
+$('finalScore').textContent=fmt(score);
+$('finalCombo').textContent='最高コンボ：'+maxCombo;
+$('finalBest').textContent='歴代最高：'+fmt(data.best)+(saved?'':'（保存失敗）');
 
- $('resultTitle').textContent=record?
- '🎉 NEW RECORD！':'🏁 結果発表';
+tone(record?[523,659,784,1047,1319]:[784,659,523]);
 
- $('finalScore').textContent=fmt(score);
- $('finalCombo').textContent='最高コンボ：'+maxCombo;
- $('finalBest').textContent='歴代最高：'+fmt(data.best)+(saved?'':'（保存失敗）');
+show('result');
 
- tone(record?
- [523,659,784,1047,1319]:
- [784,659,523]);
+pending={
+id:crypto.randomUUID?crypto.randomUUID():undefined,
+player_name:data.name,
+score:String(score),
+max_combo:maxCombo
+};
+submit();
+}
 
- show('result');
+async function submit(){
+if(!pending||sending)return;
+let row=pending;
+sending=true;
+$('retry').hidden=true;
+$('sendStatus').textContent='全国ランキングに送信中…';
+
+try{
+let u=await identity();
+let r=await db.from('scores').insert({
+...row,
+player_id:u.id
+});
+
+if(r.error&&r.error.code!=='23505')throw r.error;
+
+if(pending===row){
+pending=null;
+$('sendStatus').textContent='全国ランキングに登録しました！';
+}
+}catch(e){
+if(pending===row){
+$('sendStatus').textContent='送信失敗：'+(e.message||'通信エラー');
+$('retry').hidden=false;
+}
+}finally{
+sending=false;
+if(pending&&pending!==row)submit();
+}
+}
+
+async function loadRank(){
+let req=++rankRequest;
+let m=mode;
+
+$('rankLabel').textContent=m==='daily'?
+'今日の全国ランキング':'歴代全国ランキング';
+
+$('ranks').replaceChildren();
+$('myRank').textContent='';
+$('rankStatus').textContent='読み込み中…';
+
+try{
+if(!db)throw Error('通信ライブラリ未接続');
+
+let rows=[],offset=0;
+
+while(true){
+let q=db.from('scores')
+.select('player_id,player_name,score:score::text,created_at,id')
+.order('score',{ascending:false})
+.order('created_at')
+.order('id')
+.range(offset,offset+499);
+
+if(m==='daily'){
+let start=new Date(day()+'T00:00:00+09:00');
+q=q.gte('created_at',start.toISOString())
+.lt('created_at',new Date(+start+86400000).toISOString());
+}
+
+let r=await q;
+if(r.error)throw r.error;
+rows.push(...r.data);
+if(r.data.length<500)break;
+offset+=500;
+}
+
+if(req!==rankRequest)return;
+
+let seen=new Set();
+let unique=rows.filter(
+r=>!seen.has(r.player_id)&&seen.add(r.player_id)
+);
+
+$('rankStatus').textContent=unique.length?
+'参加者 '+unique.length+'人':'まだ記録がありません';
+
+unique.slice(0,100).forEach((r,i)=>{
+let div=document.createElement('div');
+div.className='rankrow';
+let n=document.createElement('span');
+let s=document.createElement('b');
+n.textContent=(i===0?'👑 ':i+1+'位 ')+r.player_name;
+s.textContent=fmt(r.score);
+div.append(n,s);
+$('ranks').append(div);
+});
+
+let session=await db.auth.getSession();
+if(req!==rankRequest)return;
+let id=session.data.session?.user.id;
+let idx=unique.findIndex(r=>r.player_id===id);
+
+$('myRank').textContent=idx<0?
+'あなた：未登録':'あなた：'+(idx+1)+'位';
+
+}catch(e){
+if(req===rankRequest)
+$('rankStatus').textContent='読み込み失敗：'+(e.message||'通信エラー');
+}
 }
 
 function refresh(){
- $('homeBest').textContent=fmt(data.best);
+$('homeBest').textContent=fmt(data.best);
+$('soundBtn').textContent=data.sound?'🔊 効果音 ON':'🔇 効果音 OFF';
+$('volume').value=data.volume;
+$('volumeText').textContent=data.volume+'%';
 
- $('soundBtn').textContent=data.sound?
- '🔊 効果音 ON':'🔇 効果音 OFF';
-
- $('volume').value=data.volume;
- $('volumeText').textContent=data.volume+'%';
-
- $('stats').replaceChildren();
-
- [
- '歴代最高スコア：'+fmt(data.best),
- '今日の最高スコア：'+fmt(data.daily[day()]||0),
- '最高コンボ：'+data.combo,
- 'プレイ回数：'+data.plays,
- '全国最高順位：未接続',
- '全国優勝回数：未接続',
- '称号・王冠：準備中'
- ].forEach(t=>{
- let p=document.createElement('p');
- p.textContent=t;
- $('stats').append(p);
- });
-
- $('rankLabel').textContent=rankMode==='daily'?
- '今日の自己ベスト':'歴代自己ベスト';
-
- $('rankScore').textContent=fmt(rankMode==='daily'?
- data.daily[day()]||0:data.best);
+$('stats').replaceChildren(...[
+'歴代最高：'+fmt(data.best),
+'今日の最高：'+fmt(data.daily[day()]||0),
+'最高コンボ：'+data.combo,
+'プレイ回数：'+data.plays,
+'全国最高順位・優勝回数・称号：準備中'
+].map(t=>{
+let p=document.createElement('p');
+p.textContent=t;
+return p;
+}));
 }
 
 function update(){
- let now=Date.now();
+let now=Date.now();
 
- if(state==='countdown'){
- let n=Math.ceil((countEnd-now)/1000);
- $('msg').textContent=n>0?String(n):'START！';
+if(state==='countdown'){
+let n=Math.ceil((countEnd-now)/1000);
 
- if(n<=0){
- state='playing';
- end=now+60000;
- tone([523,784,1047]);
- }
- }
+if(n>0&&n!==previousCount){
+previousCount=n;
+$('count').textContent=n;
+tone([440]);
+}
 
- if(state==='playing'){
- let sec=Math.max(0,Math.ceil((end-now)/1000));
+if(n<=0){
+state='playing';
+end=now+60000;
+$('count').textContent='START！';
+tone([523,784,1047]);
 
- $('time').textContent=sec+'秒';
- $('time').classList.toggle('danger',sec<=10);
+setTimeout(()=>{
+if(state==='playing')$('count').hidden=true;
+},550);
+}
+}
 
- if(sec!==previousSecond&&sec<=10&&sec>0){
- tone([880]);
- }
+if(state==='playing'){
+let sec=Math.max(0,Math.ceil((end-now)/1000));
 
- previousSecond=sec;
+$('time').textContent=sec+'秒';
+$('time').classList.toggle('danger',sec<=10);
 
- if(sec===0){
- finish();
- return;
- }
+if(sec!==previousSecond&&sec<=10&&sec>0)tone([880]);
+previousSecond=sec;
 
- let left=Math.max(0,2000-(now-last));
- if(!left)combo=0;
+if(!sec){
+finish();
+return;
+}
 
- $('gauge').value=left;
- $('combo').textContent=combo+' COMBO ｜ '+Math.max(1,combo)+'倍';
+let left=Math.max(0,2000-(now-last));
+if(!left)combo=0;
 
- let f=Math.max(0,Math.ceil((feverUntil-now)/1000));
+$('gauge').value=left;
+$('combo').textContent=combo+' COMBO ｜ '+Math.max(1,combo)+'倍';
 
- $('fever').textContent=f?
- '🔥 FEVER 残り'+f+'秒・さらに2倍':
- '10コンボでフィーバー！';
+let f=Math.max(0,Math.ceil((feverUntil-now)/1000));
 
- document.body.classList.toggle('fever',f>0);
- }
+$('fever').textContent=f?
+'🔥 FEVER 残り'+f+'秒・さらに2倍':
+'10コンボでフィーバー！';
 
- if(page==='ranking'){
- let sec=Math.ceil((86400000-(now+32400000)%86400000)/1000);
- $('midnight').textContent='締め切りまで '+Math.floor(sec/3600)+'時間 '+Math.floor(sec%3600/60)+'分';
- $('rankScore').textContent=fmt(rankMode==='daily'?data.daily[day()]||0:data.best);
- }
+document.body.classList.toggle('fever',f>0);
+}
+
+if(page==='ranking'){
+let sec=Math.ceil(
+(86400000-(now+32400000)%86400000)/1000
+);
+
+$('midnight').textContent=mode==='daily'?
+'締め切りまで '+Math.floor(sec/3600)+'時間 '+Math.floor(sec%3600/60)+'分':'';
+}
 }
 
 show('home');
