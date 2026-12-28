@@ -284,6 +284,7 @@ $('board').replaceChildren(...a.map((n,i)=>tile(n,i,true)));
 }
 
 function start(){
+  gtag('event', 'game_start');
 unlock();
 a=Array.from({length:16},rand);
 selected=-1;
